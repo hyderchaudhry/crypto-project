@@ -2,7 +2,7 @@
 
 **Research question.** How does resource-efficient local training on federated IoT devices affect the ability of an honest-but-curious central server to reconstruct private ECG signals from client updates?
 
-This file tracks implementation status. The [runbook](RUNBOOK.md) has commands and viewing options. The [methodology and results log](REPORT.md) records the methods used and evidence produced. The [academic-use notice](README-ACADEMIC.md) documents the project scope and dataset access.
+This file tracks implementation status. Start with the [project context and handoff](PROJECT_CONTEXT.md) in a new chat or workspace. The [runbook](RUNBOOK.md) has commands and viewing options. The [methodology and results log](REPORT.md) records the methods used and evidence produced. The [academic-use notice](README-ACADEMIC.md) documents the project scope and dataset access.
 
 ## Setup
 
