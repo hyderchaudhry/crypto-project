@@ -60,17 +60,46 @@ Reproduce the completed 30-round training runs with a fresh output directory for
   --output-dir outputs/runs/experiment-1/E1-B-seed2026-rerun
 ```
 
-### Waveform evaluation
+### Waveform reconstruction and evaluation
 
-The waveform scorer evaluates supplied, already paired outputs. It accepts an NPZ with aligned `reference` and `comparison` arrays of shape `(N, 512)`, plus Unicode string arrays `sample_ids` and `patient_ids` of length `N`. Use the reporting pseudonyms in `patient_ids`. Score each case separately and set `E1_CASE` to `E1-A` or `E1-B`. Use the bundle path, units, and documented source in the command below. Use `--plot-sample` with an ID from the bundle to save an overlay. Use a fresh output directory for each rerun.
+The completed proof of concept has 30 matched pairs from 21 patients in rounds 1–3. The artifact audit recomputed MSE and Pearson correlation from the saved waveforms and checked the relative comparisons against the per-window score CSVs. Use the comparison summary for results, the matched overlays for waveform fidelity, and the convergence plot for recorded iteration history. The CNN's near-zero median correlation applies to this specific panel and protocol. [Audit scope and limitations](REPORT.md#experiment-1)
+
+[reconstruct_waveforms.py](reconstruct_waveforms.py) replays the deterministic federated schedule (`seed 2026`), extracts each single-client parameter delta `Δθ = θ_local − θ_global` at the start of Rounds 1–3 (30 matched windows across 21 pseudonymous patients), infers the label analytically via iDLG from the head bias update, and runs multi-restart Adam + L-BFGS gradient matching to produce separate `paired_waveforms.npz` bundles and convergence traces. [score_waveforms.py](score_waveforms.py) scores each bundle, and [summarize_experiment1.py](summarize_experiment1.py) verifies cross-case compatibility and plots the reconstruction convergence curves, matched representative overlays (nearest median MSE per case), and metric distributions.
+
+Open the scored outputs and figures:
+
+- [E1-A scored metrics](outputs/runs/experiment-1/E1-A-waveform-scores/metrics.json) · [E1-A per-pair CSV](outputs/runs/experiment-1/E1-A-waveform-scores/metrics.csv) · [E1-A representative overlay](outputs/runs/experiment-1/E1-A-waveform-scores/figures/waveform-overlay.png)
+- [E1-B scored metrics](outputs/runs/experiment-1/E1-B-waveform-scores/metrics.json) · [E1-B per-pair CSV](outputs/runs/experiment-1/E1-B-waveform-scores/metrics.csv) · [E1-B representative overlay](outputs/runs/experiment-1/E1-B-waveform-scores/figures/waveform-overlay.png)
+- [Matched comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Matched pairs CSV](outputs/runs/experiment-1/E1-comparison-summary/matched_pairs.csv) · [Matched overlays](outputs/runs/experiment-1/E1-comparison-summary/figures/matched-overlays.png) · [Reconstruction convergence](outputs/runs/experiment-1/E1-comparison-summary/figures/reconstruction-convergence.png) · [Metric distributions](outputs/runs/experiment-1/E1-comparison-summary/figures/metric-distributions.png)
+
+To rerun reconstruction, scoring, and comparison plotting in fresh output directories:
 
 ```bash
+.venv-ecg/bin/python reconstruct_waveforms.py \
+  --case E1-A --rounds 1 2 3 \
+  --output-dir outputs/runs/experiment-1/E1-A-reconstructions-r1to3-rerun
+.venv-ecg/bin/python reconstruct_waveforms.py \
+  --case E1-B --rounds 1 2 3 \
+  --output-dir outputs/runs/experiment-1/E1-B-reconstructions-r1to3-rerun
 .venv-ecg/bin/python score_waveforms.py \
-  --input "$PAIRED_WAVEFORMS" --source "$EVIDENCE_SOURCE" --units "$SIGNAL_UNITS" \
-  --output-dir "outputs/runs/experiment-1/${E1_CASE}-waveform-scores"
+  --input outputs/runs/experiment-1/E1-A-reconstructions-r1to3-rerun/paired_waveforms.npz \
+  --units standardized_mlii_zscore \
+  --source "E1-A gradient inversion (Rounds 1-3, seed 2026)" \
+  --plot-sample r01-client-10-P044-idx065649 \
+  --output-dir outputs/runs/experiment-1/E1-A-waveform-scores-rerun
+.venv-ecg/bin/python score_waveforms.py \
+  --input outputs/runs/experiment-1/E1-B-reconstructions-r1to3-rerun/paired_waveforms.npz \
+  --units standardized_mlii_zscore \
+  --source "E1-B gradient inversion (Rounds 1-3, seed 2026)" \
+  --plot-sample r02-client-13-P041-idx053942 \
+  --output-dir outputs/runs/experiment-1/E1-B-waveform-scores-rerun
+.venv-ecg/bin/python summarize_experiment1.py \
+  --e1a-recon-dir outputs/runs/experiment-1/E1-A-reconstructions-r1to3-rerun \
+  --e1b-recon-dir outputs/runs/experiment-1/E1-B-reconstructions-r1to3-rerun \
+  --e1a-score-dir outputs/runs/experiment-1/E1-A-waveform-scores-rerun \
+  --e1b-score-dir outputs/runs/experiment-1/E1-B-waveform-scores-rerun \
+  --output-dir outputs/runs/experiment-1/E1-comparison-summary-rerun
 ```
-
-The scorer saves per-pair MSE and Pearson correlation, aggregate metrics, and the number of undefined correlations. Review `metrics.csv` for per-pair values, `metrics.json` for the summary, and `figures/waveform-overlay.png` for the optional figure. Keep the supplied attempt list and convergence history with their provenance so missing outputs and convergence plots can be reported accurately. [Experiment 1 plan](REPORT.md#experiment-1)
 
 ## Experiment 2
 

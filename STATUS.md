@@ -2,7 +2,7 @@
 
 **Research question.** How does resource-efficient local training on federated IoT devices affect the ability of an honest-but-curious central server to reconstruct private ECG signals from client updates?
 
-This file tracks implementation status. Start with the [project context and handoff](PROJECT_CONTEXT.md) in a new chat or workspace. The [runbook](RUNBOOK.md) has commands and viewing options. The [methodology and results log](REPORT.md) records the methods used and evidence produced. The [academic-use notice](README-ACADEMIC.md) documents the project scope and dataset access.
+This file tracks implementation status. Start with the [project context and handoff](PROJECT_CONTEXT.md) in a new chat or workspace for the academic scope and dataset access. The [runbook](RUNBOOK.md) has commands and viewing options. The [methodology and results log](REPORT.md) records the methods used and evidence produced.
 
 ## Setup
 
@@ -14,11 +14,9 @@ The shared run is `mitdb-v1-seed2026-cnn`. Its selected checkpoint scored 86.60%
 
 ## Experiment 1
 
-**Training and utility evaluation complete. Reconstruction evaluation pending.** E1-A (MLP) and E1-B (full CNN) completed 30 rounds on the same client schedule, with batch size 1 and one local step. Their held-out test macro-F1 scores were 0.4002 and 0.6274, respectively. The E1-B run is the shared training baseline for later comparisons. Reconstruction scoring requires compatible supplied waveform pairs.
+**Complete as a proof of concept.** E1-A (MLP) and E1-B (TinyCNN) completed 30 federated rounds with the same client schedule, batch size 1, and one local SGD step. The held-out test macro-F1 scores were 0.4002 and 0.6274. The artifact audit independently verified reconstruction scores for 30 matched reference windows from 21 patients in rounds 1–3. Median MSE and Pearson correlation were `7.17e-8` and `1.0000` for E1-A, and `1.3506` and `-0.0085` for E1-B. Architecture and initialization differed together, so the comparison describes the two configurations as tested. E1-B is the shared training baseline for later experiments.
 
-> **Step Codex can’t perform.** Implementing or running gradient inversion to generate reconstructed ECGs from client updates. Codex can score supplied waveform pairs and produce the tables and figures.
-
-[E1-A metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [Full plan, methodology, and results](REPORT.md#experiment-1)
+[E1-A training metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B training metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [E1-A waveform scores](outputs/runs/experiment-1/E1-A-waveform-scores/metrics.json) · [E1-B waveform scores](outputs/runs/experiment-1/E1-B-waveform-scores/metrics.json) · [E1 comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Full plan, methodology, and results](REPORT.md#experiment-1)
 
 ## Experiment 2
 

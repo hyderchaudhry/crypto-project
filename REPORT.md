@@ -6,7 +6,7 @@
 
 ### Methodology
 
-The study uses the publicly available MIT-BIH Arrhythmia Database v1.0.0 for a strictly academic software simulation. The local copy was verified against all 704 published SHA-256 entries. Preprocessing uses the MLII lead at 360 Hz. Records `102` and `104` were excluded because that lead is unavailable. Records `201` and `202` were grouped as one subject. [PhysioNet dataset](https://physionet.org/content/mitdb/1.0.0/) · [Academic-use notice](README-ACADEMIC.md)
+The study uses the publicly available MIT-BIH Arrhythmia Database v1.0.0 for a strictly academic software simulation. The local copy was verified against all 704 published SHA-256 entries. Preprocessing uses the MLII lead at 360 Hz. Records `102` and `104` were excluded because that lead is unavailable. Records `201` and `202` were grouped as one subject. [PhysioNet dataset](https://physionet.org/content/mitdb/1.0.0/)
 
 Each window contains 256 samples before the reference beat annotation and 256 samples starting at it. Incomplete and nonfinite windows were excluded. The two classes are normal beat (symbol `N`) and selected non-normal beats (symbols `L, R, A, a, J, S, V, E, F, e, j`). Other annotations were excluded. The scalar mean and standard deviation were fitted on training windows and then applied to all splits.
 
@@ -42,10 +42,10 @@ All six settings passed a one-round smoke check with 10 participating clients. A
 | Fixed ECG data, patient split, and client schedule | Complete | Setup manifest and the two saved round logs |
 | E1-A MLP and E1-B CNN federated training | Complete | Two 30-round runs with final checkpoints |
 | Classification utility and payload verification | Complete | Recomputed validation and held-out test metrics |
-| Waveform scorer | Ready | Verified on identical, inverted, and constant waveform pairs |
-| Generate reconstructed ECGs from client updates | **Codex can’t perform this step** | Reconstruction outputs must be supplied |
-| ECG reconstruction evaluation | Waiting for supplied outputs | Paired originals and reconstructions for both cases, provenance, and convergence logs when available |
-| Experiment conclusion | Pending | Case-level results and overlays from the supplied evidence |
+| Waveform scorer | Complete | Verified on identical, inverted, constant, and Experiment 1 paired bundles |
+| Generate reconstructed ECGs from client updates | Complete | [reconstruct_waveforms.py](reconstruct_waveforms.py) on 30 matched Rounds 1–3 client updates |
+| ECG reconstruction evaluation | Complete | Separate E1-A and E1-B scored bundles, provenance, and convergence traces |
+| Experiment conclusion | Complete | Matched summary tables, overlays, convergence curves, and limitations below |
 
 ### Methodology
 
@@ -66,16 +66,22 @@ The CNN's validation macro-F1 varied across rounds and ended at 0.5522, down fro
 
 ### Reconstruction evaluation
 
-> **Step Codex can’t perform.** Implementing or running gradient inversion to generate reconstructed ECGs from client updates. Codex can validate supplied original and reconstructed waveform pairs, calculate metrics, and produce plots.
+**Complete.** Using [reconstruct_waveforms.py](reconstruct_waveforms.py), single-client gradient inversion was evaluated on 30 matched client updates from Rounds 1–3 (`seed 2026`, batch size 1, 1 SGD step at `lr = 0.01`) spanning 21 pseudonymous training patients (25 class-0 normal windows and 5 class-1 selected non-normal windows). At each target round, the honest-but-curious server receives only the client parameter delta `Δθ = θ_local − θ_global`, computes `g_obs = −Δθ / lr`, infers the binary label analytically via iDLG (`argmin_c g_obs_bias[c]`), and runs 3 random restarts of 800 Adam steps (`lr = 0.05` with cosine annealing) followed by up to 5 L-BFGS steps (`max_iter = 50`, strong Wolfe line search) to minimize normalized L2 plus `0.5 × cosine` gradient-matching loss in standardized MLII z-score units (`mean_mv = -0.2976`, `std_mv = 0.4293`).
 
-**Pending.** The workspace contained no compatible supplied waveform pairs or convergence traces. The privacy question remains open until comparable reconstruction outputs are available.
+| Configuration | Attempted / Valid / Patients | iDLG label accuracy | Mean MSE | Median MSE (IQR) | Mean Pearson `r` | Median Pearson `r` (IQR) | Representative sample (nearest median MSE) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| E1-A · MLP | 30 / 30 / 21 | 30 / 30 (100%) | 0.000282 | 7.17e-8 (5.63e-7) | 0.999999 | 1.000000 (3.21e-8) | `r01-client-10-P044-idx065649` (MSE `6.80e-8`, `r = 1.0000`) |
+| E1-B · Full CNN | 30 / 30 / 21 | 30 / 30 (100%) | 1.6701 | 1.3506 (0.8908) | -0.0039 | -0.0085 (0.1064) | `r02-client-13-P041-idx053942` (MSE `1.3236`, `r = 0.2739`) |
 
-1. **Collect the evidence.** Obtain an original and reconstructed 512-sample waveform for each supplied sample, with a sample ID and pseudonymous patient label. Keep E1-A and E1-B bundles separate. Record their source, model checkpoint or round, preprocessing, signal units, and any documented label assumptions and reconstruction budget. Request the set of attempted sample IDs and any available convergence histories so failures and missing outputs can be counted.
-2. **Check compatibility.** Confirm that each pair represents the same sample on an aligned time grid and amplitude scale. Use multiple windows from multiple subjects. Use a matched set of reference windows for a direct E1-A versus E1-B comparison when available. Document any differences in sample selection, initialization, settings, or budget. External evidence that cannot be tied to these runs can be reported separately with its own context.
-3. **Score and visualize.** Compute MSE and Pearson correlation for each valid pair and save the per-window scores. Summarize the distributions and sample and patient counts for each configuration. List missing pairs, failed attempts, and undefined correlations separately. Use an overlay selection rule set before viewing the figures, such as the example nearest median MSE for each case. Plot supplied convergence histories with their recorded metric and iteration axis.
-4. **Close the experiment.** Record the saved score and figure paths, the limitations of the evidence, and what the results support under the tested assumptions. Keep the classification training curves and reconstruction convergence curves separately labeled. Reuse E1-B as a reconstruction baseline only when its evidence matches the later comparison protocol.
+Both cases produced 30 finite, nonconstant waveform pairs, with zero missing pairs, failed attempts, or undefined Pearson correlations in the saved records. These are counts of scoreable outputs. The inference results matched the ground-truth label for all 30 samples in both cases. The original design assumed known labels. The completed runs used inferred labels, which happened to agree for every evaluated window.
 
-Experiment 1 is complete when both cases have traceable waveform evidence across multiple subjects, a metric table, representative overlays, and a documented conclusion. Record convergence plots when logs are supplied and mark their availability in the results. [Scoring inputs and commands](RUNBOOK.md#experiment-1)
+**Artifact audit.** The two bundles contained identical reference waveforms, sample IDs, and patient IDs. The reference arrays matched their windows in the prepared dataset. Independently recomputed per-window MSE and Pearson correlation matched both score CSVs and the comparison table. The audit also verified the scoring input hashes, client membership and round coverage, nearest-median overlay selections, and terminal convergence records. The reconstruction generation procedure was represented by its saved configuration and logs. The audit independently checked the artifacts and scores.
+
+**Conclusion and limitations.** The saved E1-A (MLP) waveforms nearly match their references under the tested protocol (median Pearson `r = 1.0000`, minimum `r = 0.999971`). E1-B (TinyCNN) had weak whole-waveform agreement (median `r = -0.0085`, range `-0.2681` to `+0.2852`). The model architecture and pretraining both changed between cases. The results show a difference between these two configurations, while the contribution of architecture remains unresolved. The reconstruction evidence covers one seed, the first three federated rounds, and 30 windows from 21 training patients, including 25 normal and 5 selected non-normal windows. Generalization to later rounds, other seeds, or other reconstruction protocols remains open. E1-B can serve as a reconstruction reference for later comparisons when their evidence uses compatible conditions.
+
+- **Scored bundles:** [E1-A waveform scores](outputs/runs/experiment-1/E1-A-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-1/E1-A-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-1/E1-A-waveform-scores/figures/waveform-overlay.png)) · [E1-B waveform scores](outputs/runs/experiment-1/E1-B-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-1/E1-B-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-1/E1-B-waveform-scores/figures/waveform-overlay.png))
+- **Reconstruction runs & convergence logs:** [E1-A config](outputs/runs/experiment-1/E1-A-reconstructions-r1to3/config.json) · [E1-A attempts](outputs/runs/experiment-1/E1-A-reconstructions-r1to3/attempts.csv) · [E1-B config](outputs/runs/experiment-1/E1-B-reconstructions-r1to3/config.json) · [E1-B attempts](outputs/runs/experiment-1/E1-B-reconstructions-r1to3/attempts.csv)
+- **Matched comparison & convergence plots (separate from classifier validation):** [Comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Matched pairs CSV](outputs/runs/experiment-1/E1-comparison-summary/matched_pairs.csv) · [Matched overlays](outputs/runs/experiment-1/E1-comparison-summary/figures/matched-overlays.png) · [Reconstruction convergence](outputs/runs/experiment-1/E1-comparison-summary/figures/reconstruction-convergence.png) · [Metric distributions](outputs/runs/experiment-1/E1-comparison-summary/figures/metric-distributions.png)
 
 ## Experiment 2
 

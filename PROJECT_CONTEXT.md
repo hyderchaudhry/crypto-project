@@ -26,7 +26,7 @@ Last year's KeySiphon report was a reference for organizing evidence around a se
 | Model check | MLP with 64 hidden units and a two-logit output for E1-A |
 | Main model | Tiny 1D CNN with convolution widths 8, 16, and 32, global max pooling, and a two-class head |
 
-The local download passed all 704 published checksums. Records `102` and `104` lack MLII and were excluded. Records `201` and `202` represent the same subject and were grouped together. A window contains 256 samples before its annotation and 256 samples starting at it. Class 0 is annotation `N`. Class 1 comprises `L, R, A, a, J, S, V, E, F, e, j`. The scalar mean and standard deviation are fitted on training windows and applied to every split. Reporting uses patient aliases `P001`–`P045`; source record IDs remain in the local reproducibility metadata. Alias labels are pseudonyms, and waveforms remain linkable to the public source. [PhysioNet dataset](https://physionet.org/content/mitdb/1.0.0/) · [Academic-use notice](README-ACADEMIC.md)
+The local download passed all 704 published checksums. Records `102` and `104` lack MLII and were excluded. Records `201` and `202` represent the same subject and were grouped together. A window contains 256 samples before its annotation and 256 samples starting at it. Class 0 is annotation `N`. Class 1 comprises `L, R, A, a, J, S, V, E, F, e, j`. The scalar mean and standard deviation are fitted on training windows and applied to every split. Reporting uses patient aliases `P001`–`P045`; source record IDs remain in the local reproducibility metadata. Alias labels are pseudonyms, and waveforms remain linkable to the public source. [PhysioNet dataset](https://physionet.org/content/mitdb/1.0.0/)
 
 | Split | Subjects | Windows | Class 0 | Class 1 |
 | --- | ---: | ---: | ---: | ---: |
@@ -43,8 +43,8 @@ The canonical setup run is `outputs/runs/setup/mitdb-v1-seed2026-cnn/`. Its shar
 
 | ID | Model and initialization | Batch | Steps | Trainable component | Recorded state |
 | --- | --- | ---: | ---: | --- | --- |
-| E1-A | MLP, seeded random | 1 | 1 | Full | 30-round training and utility complete |
-| E1-B | TinyCNN, shared checkpoint | 1 | 1 | Full | 30-round training and utility complete |
+| E1-A | MLP, seeded random | 1 | 1 | Full | Complete (30-round training + 30-sample reconstruction evaluation) |
+| E1-B | TinyCNN, shared checkpoint | 1 | 1 | Full | Complete (30-round training + 30-sample reconstruction evaluation) |
 | E2-A | TinyCNN, shared checkpoint | 4 | 1 | Full | One-round setup check passed |
 | E2-B | TinyCNN, shared checkpoint | 4 | 5 | Full | One-round setup check passed |
 | E3-A | TinyCNN, shared checkpoint | 1 | 1 | Adapter and head | One-round setup check passed |
@@ -52,7 +52,7 @@ The canonical setup run is `outputs/runs/setup/mitdb-v1-seed2026-cnn/`. Its shar
 
 E1-B is the shared **training baseline**. Treat it as a baseline for reconstruction comparisons only when the supplied waveform evidence matches the conditions being compared. The single-step SGD setting is used for both E1 cases, E2-A, and both adaptation modes. E2-B uses a multi-step local parameter update.
 
-## Experiment 1 · Training complete, reconstruction evaluation pending
+## Experiment 1 · Complete
 
 The question is whether the single-example setting yields a recognizable ECG reconstruction. The completed runs used identical client schedules, batch size 1, one local SGD step, seed `2026`, and all 30 rounds. The final checkpoints were independently reloaded to reproduce their metrics on 22,170 validation windows and 23,265 held-out test windows.
 
@@ -61,11 +61,9 @@ The question is whether the single-example setting yields a recognizable ECG rec
 | E1-A · MLP | 77.52% | 0.4634 | 54.15% | 0.4002 |
 | E1-B · CNN | 79.64% | 0.5522 | 64.57% | 0.6274 |
 
-The CNN started at validation macro-F1 0.7839 and finished at 0.5522. Utility was measured at round 30. The different initializations and pretraining histories limit any architecture-only interpretation. These results describe classification utility. The question about ECG reconstruction remains open. [E1-A metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [Experiment 1 plan](REPORT.md#experiment-1)
+The CNN started at validation macro-F1 0.7839 and finished at 0.5522. Utility was measured at round 30. The different initializations and pretraining histories limit any architecture-only interpretation.
 
-> **Step Codex can’t perform.** Implementing or running gradient inversion to generate ECG reconstructions from client updates. Reconstruction evaluation can proceed once completed waveform outputs are supplied.
-
-For post-hoc evaluation, use separate bundles for each case. `score_waveforms.py` accepts paired arrays `reference` and `comparison` shaped `(N, 512)`, with `sample_ids` and pseudonymous `patient_ids`. Confirm correspondence, aligned time axes and amplitude units, case provenance, and checkpoint or round before scoring. Cover multiple subjects and report the actual number of patients and windows. A matched sample panel supports direct comparison. Save per-window MSE and Pearson correlation, counts of undefined correlations and missing pairs, representative overlays, and convergence curves when compatible logs are supplied. Distinguish classifier validation curves from reconstruction convergence curves. [Waveform evaluation format and commands](RUNBOOK.md#experiment-1)
+The reconstruction evaluation is complete as a proof of concept for 30 matched reference windows from 21 patients in rounds 1–3. An independent audit matched both reference arrays to the prepared dataset, recomputed the per-window scores, and verified the convergence records and overlay selections. Each case has 30 scoreable pairs, and its saved inferred labels agree with the true labels on all 30. **E1-A (MLP)** had median MSE `7.17e-8` and median Pearson `r = 1.0000`. **E1-B (TinyCNN)** had median MSE `1.3506` and median Pearson `r = -0.0085`. The gap describes the configurations as tested. Architecture and pretraining both changed, and the reconstruction panel covers one seed and three early rounds. [E1-A training metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B training metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [E1 comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Experiment 1 results](REPORT.md#experiment-1)
 
 ## Experiment 2 · Full runs pending
 
@@ -92,13 +90,15 @@ The existing memory probe measures peak RSS of a fresh worker for one local batc
 | [ecg_federated.py](ecg_federated.py) | Model definitions, local steps, aggregation, metrics, and payload sizes |
 | [prepare_setup.py](prepare_setup.py) | Regenerates the fixed dataset, checkpoint, and setup checks |
 | [run_federated.py](run_federated.py) | Runs the training and utility side of a named experiment case |
+| [reconstruct_waveforms.py](reconstruct_waveforms.py) | Replays single-client updates and runs gradient inversion to build paired bundles |
 | [score_waveforms.py](score_waveforms.py) | Scores already paired waveform outputs and optionally plots an overlay |
+| [summarize_experiment1.py](summarize_experiment1.py) | Checks cross-case bundle compatibility and plots convergence, overlays, and distributions |
 | [requirements.txt](requirements.txt) | Python dependency versions used by the local workflow |
 | `data/raw/mitdb/` | Official raw dataset files in the current workspace |
 | `outputs/runs/<group>/<run-id>/` | Configuration, metrics, schedules, checkpoints, and figures for completed runs |
 
 1. Read this file and check `STATUS.md` against the saved results before continuing. On the same workspace, use `.venv-ecg` and the canonical setup bundle. In a new checkout, transfer the necessary run artifacts or regenerate setup using the runbook. The raw dataset, local environment, and outputs are ignored by Git. Keep the pseudonym mapping in local metadata when sharing artifacts.
-2. Run only the requested project part. Verify the inputs before starting and use fresh run IDs. For the remaining Experiment 1 work, check whether compatible supplied waveform pairs are available and score them when present. Experiment 2 and Experiment 3 training can run with the existing setup when requested.
+2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiment 1 is complete as a proof of concept. Experiment 2 and Experiment 3 training can use the existing setup. Their reconstruction comparisons require compatible waveform evidence for the respective configurations.
 3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. Update `STATUS.md`, `REPORT.md`, and `RUNBOOK.md` after a run. Keep setup probes and experiment evidence labeled by their actual purpose.
 
 ### Prompt to start a new chat
