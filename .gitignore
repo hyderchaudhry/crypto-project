@@ -1,0 +1,6 @@
+/.venv/
+/.venv-ecg/
+/data/raw/
+/outputs/
+__pycache__/
+/.pytest_cache/
