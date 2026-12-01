@@ -20,7 +20,9 @@ The shared run is `mitdb-v1-seed2026-cnn`. Its selected checkpoint scored 86.60%
 
 ## Experiment 2
 
-**Pending.** Compare E1-B with E2-A at batch size 4 for one step and E2-B at batch size 4 for five steps. E2-A and E2-B will use matched client selections and the same four samples per client. E2-B repeats that batch for all five steps.
+**Complete for the planned 30-round utility runs and rounds 1–3 privacy panel.** E2-A (batch 4, one step) and E2-B (batch 4, five steps) used the same client schedule and matched four-window batches. Held-out test macro-F1 was 0.6274 for E1-B, 0.6670 for E2-A, and 0.6367 for E2-B. The artifact audit reproduced the waveform scores for 120 matched windows from 24 patients. Median MSE and Pearson correlation were 1.1315 and 0.0364 for E2-A, and 1.1488 and 0.0221 for E2-B. E1-B provides a descriptive privacy reference because its sample panel and evaluation protocol differ.
+
+[Utility comparison CSV](outputs/runs/experiment-2/utility-comparison-seed2026/utility.csv) · [Utility comparison figure](outputs/runs/experiment-2/utility-comparison-seed2026/figures/utility-comparison.png) · [E2-A waveform scores](outputs/runs/experiment-2/E2-A-waveform-scores/metrics.json) · [E2-B waveform scores](outputs/runs/experiment-2/E2-B-waveform-scores/metrics.json) · [E2 privacy comparison](outputs/runs/experiment-2/E2-privacy-comparison/comparison_summary.json) · [Methodology and results](REPORT.md#experiment-2)
 
 ## Experiment 3
 

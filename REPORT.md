@@ -85,7 +85,43 @@ Both cases produced 30 finite, nonconstant waveform pairs, with zero missing pai
 
 ## Experiment 2
 
-**Pending.** Compare E1-B at `1/1`, E2-A at `4/1`, and E2-B at `4/5`, where the two numbers are batch size and local steps. For E2-A and E2-B, hold the starting checkpoint, client selections, and four sampled windows per client fixed.
+**Question.** How do larger batches and additional local SGD steps affect reconstruction quality and classification utility?
+
+### Completed training and verification
+
+Reused the verified E1-B baseline and ran E2-A and E2-B for 30 rounds at seed `2026`. All three used the same pretrained full CNN, patient split, client schedule, 10 clients per round, plain SGD at `0.01`, and cross-entropy. The one-step model delta is equivalent to a single SGD gradient update under these settings. E2-A and E2-B drew the same four windows for each scheduled client, as checked by replaying the seeded batch sampler. E2-B reused those four windows for all five steps. The batch-size comparison uses the same client schedule, with input windows sampled separately under each configured batch size.
+
+Each round used the full validation split of 22,170 windows from 9 subjects. The final checkpoints were scored on 23,265 held-out windows from 10 subjects. Checkpoint re-evaluation independently reproduced the confusion matrices, loss, accuracy, and macro-F1 for all three cases. FP32 payload size was 9,416 bytes per participating client in all cases.
+
+| Configuration | Batch | Local steps | Round-30 validation accuracy | Validation macro-F1 | Held-out accuracy | Held-out macro-F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1-B · shared baseline | 1 | 1 | 79.64% | 0.5522 | 64.57% | 0.6274 |
+| E2-A | 4 | 1 | 80.79% | 0.6093 | 66.92% | 0.6670 |
+| E2-B | 4 | 5 | 80.69% | 0.6173 | 65.07% | 0.6367 |
+
+Under this seed, increasing the batch size at one local step raised held-out macro-F1 by 0.0395. At batch size 4, five steps raised final validation macro-F1 by 0.0080 and lowered held-out macro-F1 by 0.0303 relative to one step. These are descriptive utility results from one training seed. The resulting model trajectories can diverge after the common starting checkpoint.
+
+[Utility comparison figure](outputs/runs/experiment-2/utility-comparison-seed2026/figures/utility-comparison.png) · [Comparison CSV](outputs/runs/experiment-2/utility-comparison-seed2026/utility.csv) · [Shared settings](outputs/runs/experiment-2/utility-comparison-seed2026/config.json) · [E2-A saved metrics](outputs/runs/experiment-2/E2-A-seed2026/metrics.json) · [E2-B saved metrics](outputs/runs/experiment-2/E2-B-seed2026/metrics.json)
+
+### Reconstruction and privacy evaluation
+
+**Complete.** Using [reconstruct_experiment2.py](reconstruct_experiment2.py), multi-window unrolled update inversion was evaluated on 30 matched client batches from Rounds 1–3 (`seed 2026`, `batch_size = 4`, `lr = 0.01`), totaling `120` unique reference windows across `24` pseudonymous patients for both E2-A (`local_steps = 1`) and E2-B (`local_steps = 5`). Because a 4-window client update is permutation-invariant across samples in the batch and mixes class gradients, the honest-but-curious server observes only the client delta `Δθ = θ_local − θ_global`, unrolls `K` differentiable local SGD steps from `θ_global` via `torch.func.functional_call`, and jointly optimizes `(x_hat, y_logits)` over 3 random restarts of 600 Adam steps (`lr = 0.05` with cosine annealing) + 3 L-BFGS steps (`max_iter = 30`, strong Wolfe line search) to minimize normalized L2 + `0.5 × cosine` delta-matching loss in standardized MLII z-score units. Within each 4-window batch, each reconstructed slot was paired one-to-one with its reference window via exact minimum-MSE bipartite assignment across all `4! = 24` permutations.
+
+| Configuration | Batch / Steps | Valid / Attempted / Patients | Label accuracy (batch exact count) | Mean MSE | Median MSE (IQR) | Mean Pearson `r` | Median Pearson `r` (IQR) | Representative sample (nearest median MSE) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| E1-B · baseline | 1 / 1 | 30 / 30 / 21 | 30 / 30 (100%; iDLG) | 1.6701 | 1.3506 (0.8908) | -0.0039 | -0.0085 (0.1064) | `r02-client-13-P041-idx053942` (MSE `1.3236`, `r = 0.2739`) |
+| E2-A | 4 / 1 | 120 / 120 / 24 | 77 / 120 (64.2%; 7 / 30 batches) | 1.5972 | 1.1315 (1.0978) | 0.0406 | 0.0364 (0.1036) | `r02-client-04-P012-idx099670` (MSE `1.1315`, `r = 0.0391`) |
+| E2-B | 4 / 5 | 120 / 120 / 24 | 78 / 120 (65.0%; 5 / 30 batches) | 1.6387 | 1.1488 (1.2198) | 0.0382 | 0.0221 (0.1055) | `r03-client-17-P039-idx079922` (MSE `1.1497`, `r = 0.0555`) |
+
+**Artifact audit.** Both cases have 120 scoreable pairs from 30 client batches and 24 patients. The attempt logs show zero missing or failed pairs, and all Pearson correlations are defined. Both bundles have identical sample and patient IDs and reference arrays. The references match the prepared dataset. Independent scoring reproduced the per-window MSE and Pearson values, case summaries, label and batch counts, representative overlay choices, and terminal convergence scores. The input hashes and round and client metadata also agree. Generation provenance comes from the saved configurations and logs.
+
+**Conclusion and comparability.** Both E2 cases showed weak whole-waveform agreement in the tested panel. On the matched E2 windows, five local steps had slightly higher median MSE (1.1488 versus 1.1315) and slightly lower median Pearson correlation (0.0221 versus 0.0364) than one step. The two runs shared a starting checkpoint, schedule, and input batches, and their model trajectories could diverge after initialization. These results describe one seed and three early rounds.
+
+E1-B used 30 windows from 21 patients and a different label inference and pairing protocol. Its privacy results provide a descriptive reference. The observed label accuracy change from 100% to 64.2% or 65.0% combines those protocol and sample-panel differences with the batch-size change. The E2 panel contains 87 normal and 33 selected non-normal windows. Always predicting normal would score 72.5% raw label accuracy on that panel, above both E2 raw label scores. E2 waveform scores use one-to-one pairing selected against the references within each batch. The results leave the separate effect of batch size on privacy unresolved.
+
+- **Scored bundles:** [E2-A waveform scores](outputs/runs/experiment-2/E2-A-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-2/E2-A-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-2/E2-A-waveform-scores/figures/waveform-overlay.png)) · [E2-B waveform scores](outputs/runs/experiment-2/E2-B-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-2/E2-B-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-2/E2-B-waveform-scores/figures/waveform-overlay.png))
+- **Reconstruction runs & batch logs:** [E2-A config](outputs/runs/experiment-2/E2-A-reconstructions-r1to3/config.json) · [E2-A attempts](outputs/runs/experiment-2/E2-A-reconstructions-r1to3/attempts.csv) · [E2-A batches](outputs/runs/experiment-2/E2-A-reconstructions-r1to3/batches.csv) · [E2-B config](outputs/runs/experiment-2/E2-B-reconstructions-r1to3/config.json) · [E2-B attempts](outputs/runs/experiment-2/E2-B-reconstructions-r1to3/attempts.csv) · [E2-B batches](outputs/runs/experiment-2/E2-B-reconstructions-r1to3/batches.csv)
+- **Matched comparison & convergence plots:** [Comparison summary](outputs/runs/experiment-2/E2-privacy-comparison/comparison_summary.json) · [Matched pairs CSV](outputs/runs/experiment-2/E2-privacy-comparison/matched_e2_pairs.csv) · [Matched overlays](outputs/runs/experiment-2/E2-privacy-comparison/figures/matched-overlays.png) · [Reconstruction convergence](outputs/runs/experiment-2/E2-privacy-comparison/figures/reconstruction-convergence.png) · [Metric distributions](outputs/runs/experiment-2/E2-privacy-comparison/figures/metric-distributions.png)
 
 ## Experiment 3
 

@@ -45,8 +45,8 @@ The canonical setup run is `outputs/runs/setup/mitdb-v1-seed2026-cnn/`. Its shar
 | --- | --- | ---: | ---: | --- | --- |
 | E1-A | MLP, seeded random | 1 | 1 | Full | Complete (30-round training + 30-sample reconstruction evaluation) |
 | E1-B | TinyCNN, shared checkpoint | 1 | 1 | Full | Complete (30-round training + 30-sample reconstruction evaluation) |
-| E2-A | TinyCNN, shared checkpoint | 4 | 1 | Full | One-round setup check passed |
-| E2-B | TinyCNN, shared checkpoint | 4 | 5 | Full | One-round setup check passed |
+| E2-A | TinyCNN, shared checkpoint | 4 | 1 | Full | Complete (30-round training + 120-window reconstruction evaluation) |
+| E2-B | TinyCNN, shared checkpoint | 4 | 5 | Full | Complete (30-round training + 120-window reconstruction evaluation) |
 | E3-A | TinyCNN, shared checkpoint | 1 | 1 | Adapter and head | One-round setup check passed |
 | E3-B | TinyCNN, shared checkpoint | 1 | 1 | Head only | One-round setup check passed |
 
@@ -65,9 +65,11 @@ The CNN started at validation macro-F1 0.7839 and finished at 0.5522. Utility wa
 
 The reconstruction evaluation is complete as a proof of concept for 30 matched reference windows from 21 patients in rounds 1–3. An independent audit matched both reference arrays to the prepared dataset, recomputed the per-window scores, and verified the convergence records and overlay selections. Each case has 30 scoreable pairs, and its saved inferred labels agree with the true labels on all 30. **E1-A (MLP)** had median MSE `7.17e-8` and median Pearson `r = 1.0000`. **E1-B (TinyCNN)** had median MSE `1.3506` and median Pearson `r = -0.0085`. The gap describes the configurations as tested. Architecture and pretraining both changed, and the reconstruction panel covers one seed and three early rounds. [E1-A training metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B training metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [E1 comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Experiment 1 results](REPORT.md#experiment-1)
 
-## Experiment 2 · Full runs pending
+## Experiment 2 · Complete
 
-Compare **E1-B versus E2-A** for the batch-size change, then **E2-A versus E2-B** for the local-step change. For E2-A and E2-B, use the same starting checkpoint, seed, client schedule, and four sampled windows per client. The five-step client repeats that batch. Persist the exact settings and report validation and held-out utility alongside reconstruction results when compatible waveform pairs are supplied. Reuse E1-B's saved training run when its settings match. [Runbook](RUNBOOK.md#experiment-2)
+Compare **E1-B versus E2-A** for the batch-size change and **E2-A versus E2-B** for the local-step change. Both E2 cases completed 30 rounds from the shared pretrained CNN, using the same ordered client schedule and matched 4-window batches. The five-step client repeated its batch. Held-out macro-F1 values were 0.6274 for E1-B, 0.6670 for E2-A, and 0.6367 for E2-B, independently reproduced from the saved checkpoints.
+
+The privacy artifact audit verified 120 scoreable windows from 24 patients across 30 matched client batches in rounds 1–3. E2-A recorded median MSE 1.1315 and median Pearson correlation 0.0364. E2-B recorded 1.1488 and 0.0221. Both cases had weak waveform agreement under the tested protocol. Raw matched label accuracy was 64.2% and 65.0%, below the 72.5% majority-class reference for the E2 panel. E1-B used a different sample panel and evaluation protocol, so its privacy metrics provide a descriptive reference. [Experiment 2 results and audit](REPORT.md#experiment-2) · [E2 privacy comparison](outputs/runs/experiment-2/E2-privacy-comparison/comparison_summary.json) · [Runbook](RUNBOOK.md#experiment-2)
 
 ## Experiment 3 · Full runs pending
 
@@ -90,15 +92,18 @@ The existing memory probe measures peak RSS of a fresh worker for one local batc
 | [ecg_federated.py](ecg_federated.py) | Model definitions, local steps, aggregation, metrics, and payload sizes |
 | [prepare_setup.py](prepare_setup.py) | Regenerates the fixed dataset, checkpoint, and setup checks |
 | [run_federated.py](run_federated.py) | Runs the training and utility side of a named experiment case |
-| [reconstruct_waveforms.py](reconstruct_waveforms.py) | Replays single-client updates and runs gradient inversion to build paired bundles |
+| [reconstruct_waveforms.py](reconstruct_waveforms.py) | Replays single-client updates and runs gradient inversion to build paired bundles (E1) |
+| [reconstruct_experiment2.py](reconstruct_experiment2.py) | Replays batch-4 1-step/5-step updates, unrolled inversion, and bipartite pairing (E2) |
 | [score_waveforms.py](score_waveforms.py) | Scores already paired waveform outputs and optionally plots an overlay |
-| [summarize_experiment1.py](summarize_experiment1.py) | Checks cross-case bundle compatibility and plots convergence, overlays, and distributions |
+| [summarize_experiment1.py](summarize_experiment1.py) | Checks cross-case bundle compatibility and plots E1 convergence, overlays, and distributions |
+| [summarize_experiment2.py](summarize_experiment2.py) | Verifies and plots Experiment 2 classifier utility across E1-B, E2-A, and E2-B |
+| [summarize_experiment2_privacy.py](summarize_experiment2_privacy.py) | Checks E2 bundle compatibility and plots convergence, overlays, and distributions |
 | [requirements.txt](requirements.txt) | Python dependency versions used by the local workflow |
 | `data/raw/mitdb/` | Official raw dataset files in the current workspace |
 | `outputs/runs/<group>/<run-id>/` | Configuration, metrics, schedules, checkpoints, and figures for completed runs |
 
 1. Read this file and check `STATUS.md` against the saved results before continuing. On the same workspace, use `.venv-ecg` and the canonical setup bundle. In a new checkout, transfer the necessary run artifacts or regenerate setup using the runbook. The raw dataset, local environment, and outputs are ignored by Git. Keep the pseudonym mapping in local metadata when sharing artifacts.
-2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiment 1 is complete as a proof of concept. Experiment 2 and Experiment 3 training can use the existing setup. Their reconstruction comparisons require compatible waveform evidence for the respective configurations.
+2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiment 1 and Experiment 2 are complete. Experiment 3 training and reconstruction can use the existing setup.
 3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. Update `STATUS.md`, `REPORT.md`, and `RUNBOOK.md` after a run. Keep setup probes and experiment evidence labeled by their actual purpose.
 
 ### Prompt to start a new chat
