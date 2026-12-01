@@ -169,4 +169,66 @@ To rerun Experiment 2 reconstruction, scoring, and privacy plotting in fresh out
 
 ## Experiment 3
 
-Use `--case E3-A` for adapter and head and `--case E3-B` for head only. Use the matching E1-B baseline. To collect memory on all three settings, add `--measure-client-memory`. It measures peak resident set size in bytes for a fresh worker running one client batch. The value includes Python and PyTorch runtime memory, so compare it on the same host with the same thread count. Review validation curves and the table of trainable parameters, payload bytes, and memory. Add waveform metrics when compatible outputs are available.
+The full runs are saved under `outputs/runs/experiment-3/E3-A-seed2026/` and `outputs/runs/experiment-3/E3-B-seed2026/`. They reuse the E1-B baseline. Open the [comparison figure](outputs/runs/experiment-3/utility-resource-comparison-seed2026/figures/utility-resource.png), [comparison CSV](outputs/runs/experiment-3/utility-resource-comparison-seed2026/utility-resource.csv), [adapter validation curve](outputs/runs/experiment-3/E3-A-seed2026/figures/validation.png), or [head-only validation curve](outputs/runs/experiment-3/E3-B-seed2026/figures/validation.png).
+
+Reproduce both 30-round runs and their comparison with new output IDs. The memory flag records peak RSS in bytes for a fresh worker running one client batch. Compare these measurements on the same host with the same number of threads.
+
+```bash
+.venv-ecg/bin/python run_federated.py \
+  --setup-dir outputs/runs/setup/mitdb-v1-seed2026-cnn \
+  --case E3-A --seed 2026 --evaluate-test --measure-client-memory \
+  --output-dir outputs/runs/experiment-3/E3-A-seed2026-rerun
+.venv-ecg/bin/python run_federated.py \
+  --setup-dir outputs/runs/setup/mitdb-v1-seed2026-cnn \
+  --case E3-B --seed 2026 --evaluate-test --measure-client-memory \
+  --output-dir outputs/runs/experiment-3/E3-B-seed2026-rerun
+.venv-ecg/bin/python summarize_experiment3.py \
+  --e1b outputs/runs/experiment-1/E1-B-seed2026 \
+  --e3a outputs/runs/experiment-3/E3-A-seed2026-rerun \
+  --e3b outputs/runs/experiment-3/E3-B-seed2026-rerun \
+  --output-dir outputs/runs/experiment-3/utility-resource-comparison-seed2026-rerun
+```
+
+### Waveform reconstruction and privacy evaluation
+
+The saved privacy comparison contains the same 30 reference windows from 21 patients for E1-B, E3-A, and E3-B. The artifact audit recomputed MSE and Pearson correlation and checked reference alignment, label counts, and convergence logs. Use the utility and resource figure for the communication comparison, and the matched overlays and distribution plot for waveform fidelity. [Audit scope and interpretation](REPORT.md#experiment-3)
+
+[reconstruct_experiment3.py](reconstruct_experiment3.py) replays the exact Rounds 1–3 client schedule (`seed 2026`, `30` matched windows across `21` patients, identical to E1-B), extracts `head.bias` by parameter name for analytical iDLG label recovery, and runs multi-restart Adam + L-BFGS gradient matching over each mode's trainable parameters (`adapter + head` for E3-A, `head` only for E3-B). [score_waveforms.py](score_waveforms.py) scores each bundle, and [summarize_experiment3_privacy.py](summarize_experiment3_privacy.py) verifies 3-way bundle compatibility (`E1-B`, `E3-A`, `E3-B`) and plots the convergence, matched-overlay, and distribution figures.
+
+Open the scored outputs and figures:
+
+- [E3-A scored metrics](outputs/runs/experiment-3/E3-A-waveform-scores/metrics.json) · [E3-A per-pair CSV](outputs/runs/experiment-3/E3-A-waveform-scores/metrics.csv) · [E3-A representative overlay](outputs/runs/experiment-3/E3-A-waveform-scores/figures/waveform-overlay.png)
+- [E3-B scored metrics](outputs/runs/experiment-3/E3-B-waveform-scores/metrics.json) · [E3-B per-pair CSV](outputs/runs/experiment-3/E3-B-waveform-scores/metrics.csv) · [E3-B representative overlay](outputs/runs/experiment-3/E3-B-waveform-scores/figures/waveform-overlay.png)
+- [Privacy comparison summary](outputs/runs/experiment-3/E3-privacy-comparison/comparison_summary.json) · [Matched E3 pairs CSV](outputs/runs/experiment-3/E3-privacy-comparison/matched_e3_pairs.csv) · [Matched overlays](outputs/runs/experiment-3/E3-privacy-comparison/figures/matched-overlays.png) · [Reconstruction convergence](outputs/runs/experiment-3/E3-privacy-comparison/figures/reconstruction-convergence.png) · [Metric distributions](outputs/runs/experiment-3/E3-privacy-comparison/figures/metric-distributions.png)
+
+To rerun Experiment 3 reconstruction, scoring, and privacy plotting in fresh output directories:
+
+```bash
+.venv-ecg/bin/python reconstruct_experiment3.py \
+  --case E3-A --rounds 1 2 3 \
+  --output-dir outputs/runs/experiment-3/E3-A-reconstructions-r1to3-rerun
+.venv-ecg/bin/python reconstruct_experiment3.py \
+  --case E3-B --rounds 1 2 3 \
+  --output-dir outputs/runs/experiment-3/E3-B-reconstructions-r1to3-rerun
+.venv-ecg/bin/python score_waveforms.py \
+  --input outputs/runs/experiment-3/E3-A-reconstructions-r1to3-rerun/paired_waveforms.npz \
+  --units standardized_mlii_zscore \
+  --source "E3-A gradient inversion (adapter + head, Rounds 1-3, seed 2026)" \
+  --plot-sample r03-client-07-P026-idx038417 \
+  --output-dir outputs/runs/experiment-3/E3-A-waveform-scores-rerun
+.venv-ecg/bin/python score_waveforms.py \
+  --input outputs/runs/experiment-3/E3-B-reconstructions-r1to3-rerun/paired_waveforms.npz \
+  --units standardized_mlii_zscore \
+  --source "E3-B gradient inversion (head only, Rounds 1-3, seed 2026)" \
+  --plot-sample r01-client-12-P017-idx007874 \
+  --output-dir outputs/runs/experiment-3/E3-B-waveform-scores-rerun
+.venv-ecg/bin/python summarize_experiment3_privacy.py \
+  --e1b-recon-dir outputs/runs/experiment-1/E1-B-reconstructions-r1to3 \
+  --e1b-score-dir outputs/runs/experiment-1/E1-B-waveform-scores \
+  --e3a-recon-dir outputs/runs/experiment-3/E3-A-reconstructions-r1to3-rerun \
+  --e3b-recon-dir outputs/runs/experiment-3/E3-B-reconstructions-r1to3-rerun \
+  --e3a-score-dir outputs/runs/experiment-3/E3-A-waveform-scores-rerun \
+  --e3b-score-dir outputs/runs/experiment-3/E3-B-waveform-scores-rerun \
+  --utility-resource-csv outputs/runs/experiment-3/utility-resource-comparison-seed2026/utility-resource.csv \
+  --output-dir outputs/runs/experiment-3/E3-privacy-comparison-rerun
+```

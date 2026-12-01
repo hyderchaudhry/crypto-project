@@ -1,6 +1,6 @@
 # Federated ECG privacy study · Project context and handoff
 
-**Last verified 26 November 2026.** Start here when continuing the project in a new chat, agent, or workspace. [STATUS.md](STATUS.md) tracks progress, [RUNBOOK.md](RUNBOOK.md) contains commands and viewing options, and [REPORT.md](REPORT.md) contains the cumulative methodology and verified results.
+**Last verified 1 December 2026.** Start here when continuing the project in a new chat, agent, or workspace. [STATUS.md](STATUS.md) tracks progress, [RUNBOOK.md](RUNBOOK.md) contains commands and viewing options, and [REPORT.md](REPORT.md) contains the cumulative methodology and verified results.
 
 ## What we are building
 
@@ -47,8 +47,8 @@ The canonical setup run is `outputs/runs/setup/mitdb-v1-seed2026-cnn/`. Its shar
 | E1-B | TinyCNN, shared checkpoint | 1 | 1 | Full | Complete (30-round training + 30-sample reconstruction evaluation) |
 | E2-A | TinyCNN, shared checkpoint | 4 | 1 | Full | Complete (30-round training + 120-window reconstruction evaluation) |
 | E2-B | TinyCNN, shared checkpoint | 4 | 5 | Full | Complete (30-round training + 120-window reconstruction evaluation) |
-| E3-A | TinyCNN, shared checkpoint | 1 | 1 | Adapter and head | One-round setup check passed |
-| E3-B | TinyCNN, shared checkpoint | 1 | 1 | Head only | One-round setup check passed |
+| E3-A | TinyCNN, shared checkpoint | 1 | 1 | Adapter and head | Complete (30-round training, resources + 30-window reconstruction evaluation) |
+| E3-B | TinyCNN, shared checkpoint | 1 | 1 | Head only | Complete (30-round training, resources + 30-window reconstruction evaluation) |
 
 E1-B is the shared **training baseline**. Treat it as a baseline for reconstruction comparisons only when the supplied waveform evidence matches the conditions being compared. The single-step SGD setting is used for both E1 cases, E2-A, and both adaptation modes. E2-B uses a multi-step local parameter update.
 
@@ -71,9 +71,9 @@ Compare **E1-B versus E2-A** for the batch-size change and **E2-A versus E2-B** 
 
 The privacy artifact audit verified 120 scoreable windows from 24 patients across 30 matched client batches in rounds 1–3. E2-A recorded median MSE 1.1315 and median Pearson correlation 0.0364. E2-B recorded 1.1488 and 0.0221. Both cases had weak waveform agreement under the tested protocol. Raw matched label accuracy was 64.2% and 65.0%, below the 72.5% majority-class reference for the E2 panel. E1-B used a different sample panel and evaluation protocol, so its privacy metrics provide a descriptive reference. [Experiment 2 results and audit](REPORT.md#experiment-2) · [E2 privacy comparison](outputs/runs/experiment-2/E2-privacy-comparison/comparison_summary.json) · [Runbook](RUNBOOK.md#experiment-2)
 
-## Experiment 3 · Full runs pending
+## Experiment 3 · Complete
 
-This is the main privacy, utility, and resource comparison. Compare E1-B with E3-A and E3-B. Initialize all three from the shared CNN checkpoint and keep batch size 1, one local step, seed, and client selection matched. The adapter is a residual `32 → 8 → 32` module initialized to zero output. This gives all CNN modes identical starting predictions. Report accuracy, macro-F1, trainable parameters, raw FP32 update bytes, and measured client memory. Report privacy metrics when compatible outputs are supplied.
+This is the main privacy, utility, and resource comparison. E3-A and E3-B completed 30 rounds with E1-B's starting CNN checkpoint, batch size 1, one local step, seed, client schedule, and batch selection. The residual `32 → 8 → 32` adapter initialized to zero output. The audit verified the intended tensor updates, the unchanged E3 backbones, and the final checkpoint metrics. Held-out macro-F1 was 0.6274 for E1-B, 0.6808 for E3-A, and 0.6804 for E3-B.
 
 | Mode | Trainable parameters | Raw FP32 payload per client update |
 | --- | ---: | ---: |
@@ -81,7 +81,9 @@ This is the main privacy, utility, and resource comparison. Compare E1-B with E3
 | Adapter and head | 618 | 2,472 bytes |
 | Head only | 66 | 264 bytes |
 
-The existing memory probe measures peak RSS of a fresh worker for one local batch on the host, including Python and PyTorch runtime memory. Compare it on the same host at the same thread count. E1-B already has a measured baseline of 379,486,208 bytes on macOS with four threads. Raw FP32 payload bytes describe the trainable tensors sent per update. They exclude protocol and serialization overhead. [Runbook](RUNBOOK.md#experiment-3)
+One-batch peak RSS was 361.9, 359.1, and 359.3 MiB for E1-B, E3-A, and E3-B on macOS with four threads. These are host-process values that include Python and PyTorch. The raw FP32 payload counts cover trainable tensors.
+
+The privacy audit verified the same 30 reference windows from 21 patients across E1-B, E3-A, and E3-B in rounds 1–3. All three cases produced 30 scoreable waveform pairs and 30 matching inferred labels. Median MSE was 1.3506, 1.7301, and 1.6569, respectively. Median Pearson correlation was `-0.0085`, `0.0089`, and `0.0116`. These values describe weak waveform agreement on the tested panel. The adapter and head-only cases reduced the FP32 update size by 73.75% and 97.20%, respectively. Their resource savings and single-seed utility results are verified, and the matching label counts limit a privacy benefit claim. [Experiment 3 audit and conclusions](REPORT.md#experiment-3) · [Privacy comparison summary](outputs/runs/experiment-3/E3-privacy-comparison/comparison_summary.json) · [Runbook](RUNBOOK.md#experiment-3)
 
 ## Repository map and continuation workflow
 
@@ -94,16 +96,19 @@ The existing memory probe measures peak RSS of a fresh worker for one local batc
 | [run_federated.py](run_federated.py) | Runs the training and utility side of a named experiment case |
 | [reconstruct_waveforms.py](reconstruct_waveforms.py) | Replays single-client updates and runs gradient inversion to build paired bundles (E1) |
 | [reconstruct_experiment2.py](reconstruct_experiment2.py) | Replays batch-4 1-step/5-step updates, unrolled inversion, and bipartite pairing (E2) |
+| [reconstruct_experiment3.py](reconstruct_experiment3.py) | Replays single-client updates and runs gradient inversion for E3-A and E3-B (E3) |
 | [score_waveforms.py](score_waveforms.py) | Scores already paired waveform outputs and optionally plots an overlay |
 | [summarize_experiment1.py](summarize_experiment1.py) | Checks cross-case bundle compatibility and plots E1 convergence, overlays, and distributions |
 | [summarize_experiment2.py](summarize_experiment2.py) | Verifies and plots Experiment 2 classifier utility across E1-B, E2-A, and E2-B |
 | [summarize_experiment2_privacy.py](summarize_experiment2_privacy.py) | Checks E2 bundle compatibility and plots convergence, overlays, and distributions |
+| [summarize_experiment3.py](summarize_experiment3.py) | Checks matched E3 training settings and compares utility and resource results |
+| [summarize_experiment3_privacy.py](summarize_experiment3_privacy.py) | Checks 3-way E3 bundle compatibility and plots convergence, overlays, and distributions |
 | [requirements.txt](requirements.txt) | Python dependency versions used by the local workflow |
 | `data/raw/mitdb/` | Official raw dataset files in the current workspace |
 | `outputs/runs/<group>/<run-id>/` | Configuration, metrics, schedules, checkpoints, and figures for completed runs |
 
 1. Read this file and check `STATUS.md` against the saved results before continuing. On the same workspace, use `.venv-ecg` and the canonical setup bundle. In a new checkout, transfer the necessary run artifacts or regenerate setup using the runbook. The raw dataset, local environment, and outputs are ignored by Git. Keep the pseudonym mapping in local metadata when sharing artifacts.
-2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiment 1 and Experiment 2 are complete. Experiment 3 training and reconstruction can use the existing setup.
+2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiments 1, 2, and 3 are complete for their planned scope.
 3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. Update `STATUS.md`, `REPORT.md`, and `RUNBOOK.md` after a run. Keep setup probes and experiment evidence labeled by their actual purpose.
 
 ### Prompt to start a new chat

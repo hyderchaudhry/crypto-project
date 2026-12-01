@@ -26,10 +26,12 @@ The shared run is `mitdb-v1-seed2026-cnn`. Its selected checkpoint scored 86.60%
 
 ## Experiment 3
 
-**Pending.** Compare E1-B with E3-A (adapter and head) and E3-B (head only), each with batch size 1 and one local step. The CNN modes load the shared checkpoint. Setup verified the parameter counts and FP32 payload sizes.
+**Complete for the planned 30-round utility runs and rounds 1–3 privacy panel.** E3-A (adapter and head) and E3-B (head only) finished training with the same starting CNN checkpoint, schedule, and one-window batches as E1-B. Held-out macro-F1 was 0.6274, 0.6808, and 0.6804 for E1-B, E3-A, and E3-B. The saved artifacts verified 30 matched waveform pairs from 21 patients for each case. Median Pearson correlation stayed near zero (`-0.0085`, `0.0089`, and `0.0116`), and the inferred labels matched the reference labels for 30 of 30 windows in all three cases. E3-A and E3-B cut the raw FP32 payload by 73.75% and 97.20%.
 
 | CNN mode | Trainable parameters | Payload bytes per client update |
 | --- | ---: | ---: |
 | Full model | 2,354 | 9,416 |
 | Adapter and head | 618 | 2,472 |
 | Head only | 66 | 264 |
+
+[Utility and resource comparison](outputs/runs/experiment-3/utility-resource-comparison-seed2026/figures/utility-resource.png) · [E3-A waveform scores](outputs/runs/experiment-3/E3-A-waveform-scores/metrics.json) · [E3-B waveform scores](outputs/runs/experiment-3/E3-B-waveform-scores/metrics.json) · [E3 privacy comparison](outputs/runs/experiment-3/E3-privacy-comparison/comparison_summary.json) · [Methodology and results](REPORT.md#experiment-3)

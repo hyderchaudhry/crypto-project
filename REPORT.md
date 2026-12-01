@@ -125,4 +125,38 @@ E1-B used 30 windows from 21 patients and a different label inference and pairin
 
 ## Experiment 3
 
-**Pending.** Compare E1-B with E3-A (adapter and head) and E3-B (head only) from the common checkpoint, with one sample and one step. Measure classification accuracy, macro-F1, trainable parameters, payload bytes, and memory. Score compatible supplied waveform pairs for the privacy comparison.
+**Question.** How much communication can clients save by training fewer parameters, and how does that choice affect classification utility and waveform reconstruction?
+
+### Completed training and resource measurements
+
+Reused E1-B and ran E3-A and E3-B for 30 rounds. All three cases started from the same pretrained CNN and used seed `2026`, 10 clients per round, batch size 1, one local SGD step at `0.01`, and cross-entropy. The saved schedule and seeded batch replay matched across the three cases. E3-A added a residual `32 → 8 → 32` adapter initialized to zero output and trained it with the head. E3-B trained the head only. The starting predictions were identical on checked inputs. In the saved checkpoints, both E3 backbones were bit-for-bit unchanged and exactly the intended trainable tensors had changed.
+
+I reloaded the final checkpoints and independently reproduced confusion matrices, loss, accuracy, and macro-F1 on 22,170 validation windows from 9 subjects and 23,265 test windows from 10 subjects. The FP32 payload counts cover the trainable tensors in one client update. The existing memory probe records peak RSS for one batch and one local step in a fresh macOS worker using four PyTorch threads. It includes the Python and PyTorch runtimes.
+
+| Configuration | Validation accuracy | Validation macro-F1 | Test accuracy | Test macro-F1 | Trainable parameters | FP32 bytes per update | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E1-B · Full CNN | 79.64% | 0.5522 | 64.57% | 0.6274 | 2,354 | 9,416 | 361.9 |
+| E3-A · Adapter and head | 83.09% | 0.6738 | 68.16% | 0.6808 | 618 | 2,472 | 359.1 |
+| E3-B · Head only | 83.24% | 0.6798 | 68.09% | 0.6804 | 66 | 264 | 359.3 |
+
+Relative to full CNN training, adapter plus head reduced the raw FP32 payload by 73.75%, and head only reduced it by 97.20%. Both variants had higher held-out macro-F1 under the tested seed. Their test macro-F1 values differed by about 0.0004. The single-probe peak RSS values were within 1% of the baseline and describe host-process memory. Quantifying small memory differences or device-level memory would require a different measurement protocol.
+
+[Utility and resource figure](outputs/runs/experiment-3/utility-resource-comparison-seed2026/figures/utility-resource.png) · [Comparison CSV with RSS in bytes](outputs/runs/experiment-3/utility-resource-comparison-seed2026/utility-resource.csv) · [E3-A saved metrics](outputs/runs/experiment-3/E3-A-seed2026/metrics.json) · [E3-B saved metrics](outputs/runs/experiment-3/E3-B-seed2026/metrics.json) · [Reproduction commands](RUNBOOK.md#experiment-3)
+
+### Reconstruction and privacy evaluation
+
+**Complete.** E1-B, E3-A, and E3-B were evaluated on the same 30 reference windows from 21 pseudonymous training patients. The panel spans rounds 1–3 and contains 25 normal and 5 selected non-normal windows. The saved configurations record the same signal normalization, evaluation budget, and label availability. Each case used its own client updates and trainable tensor set. The test compares the three training modes on a matched panel.
+
+| Configuration | Trainable params / Payload | Valid / Attempted / Patients | iDLG label accuracy | Mean MSE | Median MSE (IQR) | Mean Pearson `r` | Median Pearson `r` (IQR) | Representative sample (nearest median MSE) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| E1-B · Full CNN | 2,354 / 9,416 B | 30 / 30 / 21 | 30 / 30 (100%) | 1.6701 | 1.3506 (0.8908) | -0.0039 | -0.0085 (0.1064) | `r02-client-13-P041-idx053942` (MSE `1.3236`, `r = 0.2739`) |
+| E3-A · Adapter + head | 618 / 2,472 B | 30 / 30 / 21 | 30 / 30 (100%) | 1.8721 | 1.7301 (1.0053) | 0.0105 | 0.0089 (0.0974) | `r03-client-07-P026-idx038417` (MSE `1.7457`, `r = -0.0456`) |
+| E3-B · Head only | 66 / 264 B | 30 / 30 / 21 | 30 / 30 (100%) | 1.9403 | 1.6569 (0.8103) | 0.0193 | 0.0116 (0.0600) | `r01-client-12-P017-idx007874` (MSE `1.6346`, `r = 0.1370`) |
+
+**Artifact audit.** All three cases produced 30 finite, nonconstant pairs with zero missing pairs, failed attempts, or undefined correlations. The bundles have identical reference arrays, sample IDs, patient aliases, and round/client assignments. The originals match the prepared dataset. Independent scoring reproduced the per-window MSE and Pearson values, case summaries, label counts, representative overlay selections, and terminal convergence scores. Input hashes and links to the shared checkpoint also verified. Generation provenance comes from the saved configurations and logs.
+
+**Conclusion and limitations.** Adapter and head-only training reduced the raw FP32 update payload by 73.75% and 97.20%, respectively. Both achieved higher held-out macro-F1 than full CNN training in this run. Host peak RSS differed by less than 1% across the single-batch probes. Mean and median waveform MSE were higher for both reduced-parameter modes than for E1-B. Median Pearson correlations stayed close to zero for all three modes, and inferred labels matched the ground-truth labels for all 30 windows in each case. The experiment demonstrates a communication saving and weak whole-waveform agreement under this specific evaluation. Its one-seed, three-round reconstruction panel leaves broader privacy claims and causal explanations for the waveform results unresolved.
+
+- **Scored bundles:** [E3-A waveform scores](outputs/runs/experiment-3/E3-A-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-3/E3-A-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-3/E3-A-waveform-scores/figures/waveform-overlay.png)) · [E3-B waveform scores](outputs/runs/experiment-3/E3-B-waveform-scores/metrics.json) ([CSV](outputs/runs/experiment-3/E3-B-waveform-scores/metrics.csv), [overlay](outputs/runs/experiment-3/E3-B-waveform-scores/figures/waveform-overlay.png))
+- **Reconstruction runs & convergence logs:** [E3-A config](outputs/runs/experiment-3/E3-A-reconstructions-r1to3/config.json) · [E3-A attempts](outputs/runs/experiment-3/E3-A-reconstructions-r1to3/attempts.csv) · [E3-B config](outputs/runs/experiment-3/E3-B-reconstructions-r1to3/config.json) · [E3-B attempts](outputs/runs/experiment-3/E3-B-reconstructions-r1to3/attempts.csv)
+- **Matched 3-way comparison & convergence plots:** [Comparison summary](outputs/runs/experiment-3/E3-privacy-comparison/comparison_summary.json) · [Matched pairs CSV](outputs/runs/experiment-3/E3-privacy-comparison/matched_e3_pairs.csv) · [Matched overlays](outputs/runs/experiment-3/E3-privacy-comparison/figures/matched-overlays.png) · [Reconstruction convergence](outputs/runs/experiment-3/E3-privacy-comparison/figures/reconstruction-convergence.png) · [Metric distributions](outputs/runs/experiment-3/E3-privacy-comparison/figures/metric-distributions.png)
