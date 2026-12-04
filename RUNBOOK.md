@@ -1,6 +1,6 @@
 # Running experiments and viewing results
 
-Run commands from the project root. Codex runs setup, training, evaluation, and plotting and saves the artifacts for review. Use the links to inspect results and the commands to reproduce them when needed.
+Run commands from the project root. Execution includes runs setup, training, evaluation, and plotting and saves the artifacts for review. Use the links to inspect results and the commands to reproduce them when needed.
 
 ## Setup
 
