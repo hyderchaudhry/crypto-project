@@ -1,0 +1,542 @@
+[
+  {
+    "round": 1,
+    "clients": [
+      "client-03",
+      "client-05",
+      "client-12",
+      "client-07",
+      "client-09",
+      "client-15",
+      "client-16",
+      "client-01",
+      "client-10",
+      "client-08"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 2,
+    "clients": [
+      "client-17",
+      "client-19",
+      "client-13",
+      "client-09",
+      "client-02",
+      "client-04",
+      "client-16",
+      "client-15",
+      "client-08",
+      "client-14"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 3,
+    "clients": [
+      "client-06",
+      "client-04",
+      "client-17",
+      "client-14",
+      "client-03",
+      "client-11",
+      "client-07",
+      "client-20",
+      "client-12",
+      "client-18"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 4,
+    "clients": [
+      "client-20",
+      "client-03",
+      "client-10",
+      "client-08",
+      "client-07",
+      "client-18",
+      "client-13",
+      "client-14",
+      "client-15",
+      "client-11"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 5,
+    "clients": [
+      "client-01",
+      "client-17",
+      "client-11",
+      "client-20",
+      "client-19",
+      "client-03",
+      "client-06",
+      "client-04",
+      "client-07",
+      "client-18"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 6,
+    "clients": [
+      "client-14",
+      "client-17",
+      "client-11",
+      "client-19",
+      "client-12",
+      "client-04",
+      "client-07",
+      "client-09",
+      "client-18",
+      "client-20"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 7,
+    "clients": [
+      "client-07",
+      "client-20",
+      "client-08",
+      "client-10",
+      "client-17",
+      "client-13",
+      "client-15",
+      "client-04",
+      "client-19",
+      "client-03"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 8,
+    "clients": [
+      "client-17",
+      "client-09",
+      "client-16",
+      "client-02",
+      "client-18",
+      "client-07",
+      "client-14",
+      "client-19",
+      "client-01",
+      "client-13"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 9,
+    "clients": [
+      "client-01",
+      "client-03",
+      "client-18",
+      "client-17",
+      "client-10",
+      "client-13",
+      "client-19",
+      "client-16",
+      "client-05",
+      "client-15"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 10,
+    "clients": [
+      "client-06",
+      "client-05",
+      "client-09",
+      "client-11",
+      "client-14",
+      "client-19",
+      "client-07",
+      "client-12",
+      "client-15",
+      "client-10"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 11,
+    "clients": [
+      "client-11",
+      "client-01",
+      "client-18",
+      "client-08",
+      "client-12",
+      "client-05",
+      "client-14",
+      "client-15",
+      "client-02",
+      "client-17"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 12,
+    "clients": [
+      "client-20",
+      "client-19",
+      "client-02",
+      "client-04",
+      "client-12",
+      "client-08",
+      "client-13",
+      "client-16",
+      "client-06",
+      "client-09"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 13,
+    "clients": [
+      "client-07",
+      "client-08",
+      "client-13",
+      "client-16",
+      "client-14",
+      "client-01",
+      "client-12",
+      "client-02",
+      "client-11",
+      "client-19"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 14,
+    "clients": [
+      "client-14",
+      "client-01",
+      "client-11",
+      "client-12",
+      "client-07",
+      "client-19",
+      "client-20",
+      "client-03",
+      "client-06",
+      "client-08"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 15,
+    "clients": [
+      "client-15",
+      "client-20",
+      "client-02",
+      "client-12",
+      "client-08",
+      "client-04",
+      "client-17",
+      "client-09",
+      "client-06",
+      "client-07"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 16,
+    "clients": [
+      "client-13",
+      "client-11",
+      "client-12",
+      "client-20",
+      "client-03",
+      "client-09",
+      "client-19",
+      "client-17",
+      "client-04",
+      "client-02"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 17,
+    "clients": [
+      "client-16",
+      "client-15",
+      "client-10",
+      "client-18",
+      "client-11",
+      "client-14",
+      "client-12",
+      "client-04",
+      "client-02",
+      "client-13"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 18,
+    "clients": [
+      "client-03",
+      "client-18",
+      "client-11",
+      "client-20",
+      "client-16",
+      "client-14",
+      "client-04",
+      "client-07",
+      "client-08",
+      "client-01"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 19,
+    "clients": [
+      "client-02",
+      "client-18",
+      "client-06",
+      "client-15",
+      "client-11",
+      "client-10",
+      "client-14",
+      "client-12",
+      "client-20",
+      "client-19"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 20,
+    "clients": [
+      "client-15",
+      "client-18",
+      "client-01",
+      "client-17",
+      "client-19",
+      "client-20",
+      "client-05",
+      "client-16",
+      "client-07",
+      "client-10"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 21,
+    "clients": [
+      "client-10",
+      "client-15",
+      "client-08",
+      "client-11",
+      "client-16",
+      "client-14",
+      "client-01",
+      "client-07",
+      "client-04",
+      "client-09"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 22,
+    "clients": [
+      "client-14",
+      "client-20",
+      "client-09",
+      "client-15",
+      "client-03",
+      "client-05",
+      "client-01",
+      "client-16",
+      "client-13",
+      "client-10"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 23,
+    "clients": [
+      "client-06",
+      "client-17",
+      "client-14",
+      "client-16",
+      "client-18",
+      "client-05",
+      "client-02",
+      "client-07",
+      "client-08",
+      "client-20"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 24,
+    "clients": [
+      "client-07",
+      "client-16",
+      "client-04",
+      "client-15",
+      "client-08",
+      "client-01",
+      "client-13",
+      "client-03",
+      "client-06",
+      "client-12"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 25,
+    "clients": [
+      "client-05",
+      "client-09",
+      "client-08",
+      "client-07",
+      "client-19",
+      "client-14",
+      "client-11",
+      "client-02",
+      "client-12",
+      "client-16"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 26,
+    "clients": [
+      "client-02",
+      "client-14",
+      "client-16",
+      "client-17",
+      "client-20",
+      "client-19",
+      "client-08",
+      "client-07",
+      "client-15",
+      "client-13"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 27,
+    "clients": [
+      "client-14",
+      "client-18",
+      "client-07",
+      "client-03",
+      "client-11",
+      "client-02",
+      "client-06",
+      "client-12",
+      "client-01",
+      "client-17"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 28,
+    "clients": [
+      "client-09",
+      "client-05",
+      "client-03",
+      "client-19",
+      "client-10",
+      "client-11",
+      "client-07",
+      "client-17",
+      "client-16",
+      "client-04"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 29,
+    "clients": [
+      "client-18",
+      "client-16",
+      "client-19",
+      "client-15",
+      "client-14",
+      "client-08",
+      "client-12",
+      "client-13",
+      "client-02",
+      "client-11"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  },
+  {
+    "round": 30,
+    "clients": [
+      "client-02",
+      "client-14",
+      "client-16",
+      "client-19",
+      "client-08",
+      "client-15",
+      "client-06",
+      "client-09",
+      "client-20",
+      "client-07"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  }
+]

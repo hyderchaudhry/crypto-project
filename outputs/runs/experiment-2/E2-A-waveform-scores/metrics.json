@@ -1,0 +1,7 @@
+{
+  "pairs": 120,
+  "patients": 24,
+  "mean_mse": 1.597150756847356,
+  "mean_pearson_r": 0.04056132400901374,
+  "pearson_undefined_pairs": 0
+}

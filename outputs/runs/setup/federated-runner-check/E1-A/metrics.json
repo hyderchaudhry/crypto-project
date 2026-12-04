@@ -1,0 +1,22 @@
+{
+  "validation": {
+    "samples": 256,
+    "loss": 0.7048419117927551,
+    "accuracy": 0.44921875,
+    "macro_f1": 0.3695572316646576,
+    "confusion_matrix": [
+      [
+        103,
+        92
+      ],
+      [
+        49,
+        12
+      ]
+    ]
+  },
+  "test": null,
+  "client_memory": null,
+  "trainable_parameters": 32962,
+  "payload_bytes": 131848
+}

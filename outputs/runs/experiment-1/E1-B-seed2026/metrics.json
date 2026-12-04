@@ -1,0 +1,41 @@
+{
+  "validation": {
+    "samples": 22170,
+    "loss": 0.9509003227197699,
+    "accuracy": 0.7964366260712675,
+    "macro_f1": 0.5522019267082214,
+    "confusion_matrix": [
+      [
+        17015,
+        40
+      ],
+      [
+        4473,
+        642
+      ]
+    ]
+  },
+  "test": {
+    "samples": 23265,
+    "loss": 1.1405365251659605,
+    "accuracy": 0.6456909520739308,
+    "macro_f1": 0.6274198293685913,
+    "confusion_matrix": [
+      [
+        10087,
+        2010
+      ],
+      [
+        6233,
+        4935
+      ]
+    ]
+  },
+  "client_memory": {
+    "peak_rss_bytes": 379486208,
+    "platform": "darwin",
+    "torch_threads": 4
+  },
+  "trainable_parameters": 2354,
+  "payload_bytes": 9416
+}

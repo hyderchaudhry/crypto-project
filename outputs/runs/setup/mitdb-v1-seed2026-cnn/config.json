@@ -1,0 +1,90 @@
+{
+  "dataset": "MIT-BIH Arrhythmia Database v1.0.0",
+  "data_directory": "data/raw/mitdb",
+  "seed": 2026,
+  "lead": "MLII",
+  "sample_rate_hz": 360,
+  "annotation_to_class": {
+    "N": 0,
+    "L": 1,
+    "R": 1,
+    "A": 1,
+    "a": 1,
+    "J": 1,
+    "S": 1,
+    "V": 1,
+    "E": 1,
+    "F": 1,
+    "e": 1,
+    "j": 1
+  },
+  "input_shape": [
+    1,
+    512
+  ],
+  "partitions_sha256": "26f0444d90db028c77ada17d5de07313c0d99155db820e807c1198ac612b7d08",
+  "pretrain_epochs": 8,
+  "pretrain_batch_size": 128,
+  "pretrain_sampling": "Inverse class-frequency sampling with replacement on the training split",
+  "optimizer": "SGD",
+  "loss": "cross-entropy",
+  "learning_rate": 0.01,
+  "device": "cpu",
+  "torch_threads": 4,
+  "versions": {
+    "python": "3.13.5",
+    "torch": "2.13.0",
+    "numpy": "2.1.3",
+    "wfdb": "4.3.0",
+    "matplotlib": "3.10.0"
+  },
+  "federation": {
+    "clients": 20,
+    "participants_per_round": 10,
+    "rounds": 30
+  },
+  "experiment_cases": {
+    "E1-A": {
+      "model": "mlp",
+      "mode": "full",
+      "batch_size": 1,
+      "local_steps": 1
+    },
+    "E1-B": {
+      "model": "cnn",
+      "mode": "full",
+      "batch_size": 1,
+      "local_steps": 1
+    },
+    "E2-A": {
+      "model": "cnn",
+      "mode": "full",
+      "batch_size": 4,
+      "local_steps": 1
+    },
+    "E2-B": {
+      "model": "cnn",
+      "mode": "full",
+      "batch_size": 4,
+      "local_steps": 5
+    },
+    "E3-A": {
+      "model": "cnn",
+      "mode": "adapter",
+      "batch_size": 1,
+      "local_steps": 1
+    },
+    "E3-B": {
+      "model": "cnn",
+      "mode": "head",
+      "batch_size": 1,
+      "local_steps": 1
+    }
+  },
+  "source_sha256": {
+    "prepare_setup.py": "9e9487e0c35a8b57f247b3349c828cb3782244470ac90f0be3c2259fe8d26a75",
+    "ecg_data.py": "0042eed793cb9af200e6c9af2a2f2eaf7d931e96c4e618ba14429724c8b6fc38",
+    "ecg_federated.py": "0d5bdec9495acb079552aa06e3b93f99112a638e0852ee1a87ea3987aa1c7a06",
+    "ecg_preview.py": "7026d750d69fe2e0114586ba4c85a2b2be13ddfff10b28ac1b947684b4a79c8c"
+  }
+}

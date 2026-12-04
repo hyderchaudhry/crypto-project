@@ -1,0 +1,20 @@
+[
+  {
+    "round": 1,
+    "clients": [
+      "client-03",
+      "client-05",
+      "client-12",
+      "client-07",
+      "client-09",
+      "client-15",
+      "client-16",
+      "client-01",
+      "client-10",
+      "client-08"
+    ],
+    "samples": 40,
+    "batch_size": 4,
+    "local_steps": 5
+  }
+]

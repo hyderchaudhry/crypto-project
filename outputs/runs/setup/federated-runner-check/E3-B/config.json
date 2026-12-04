@@ -1,0 +1,22 @@
+{
+  "case_id": "E3-B",
+  "model": "cnn",
+  "mode": "head",
+  "batch_size": 1,
+  "local_steps": 1,
+  "seed": 2026,
+  "rounds": 1,
+  "participants": 10,
+  "learning_rate": 0.01,
+  "setup_directory": "outputs/runs/setup/mitdb-v1-seed2026-cnn",
+  "partitions_sha256": "26f0444d90db028c77ada17d5de07313c0d99155db820e807c1198ac612b7d08",
+  "initial_checkpoint": {
+    "path": "outputs/runs/setup/mitdb-v1-seed2026-cnn/checkpoints/shared-cnn.pt",
+    "sha256": "45b1ec49b76d00eeb07c6f4f531a570d98c2bbfad8938d2cc4a5a0bf2598305b"
+  },
+  "validation_limit": 256,
+  "evaluate_test": false,
+  "eval_batch_size": 256,
+  "torch_threads": 4,
+  "measure_client_memory": false
+}

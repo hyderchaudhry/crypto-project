@@ -1,0 +1,7 @@
+{
+  "input": "outputs/runs/experiment-1/E1-B-reconstructions-r1to3/paired_waveforms.npz",
+  "input_sha256": "9d587963aba56808f52ae593e5c7cb55abd77510e82cdda3938e4abcd4045667",
+  "source": "E1-B gradient inversion (Rounds 1-3, seed 2026)",
+  "signal_units": "standardized_mlii_zscore",
+  "plot_sample": "r02-client-13-P041-idx053942"
+}

@@ -1,0 +1,22 @@
+{
+  "case_id": "E1-B",
+  "attempted_pairs": 30,
+  "valid_pairs": 30,
+  "failed_pairs": 0,
+  "missing_pairs": 0,
+  "patients": 21,
+  "label_recovery_correct": 30,
+  "label_recovery_total": 30,
+  "mean_mse": 1.6700655482403592,
+  "median_mse": 1.3505942123255288,
+  "iqr_mse": 0.8908277531477284,
+  "min_mse": 0.5579952767654903,
+  "max_mse": 5.29178653574291,
+  "mean_pearson_r": -0.003941543999467106,
+  "median_pearson_r": -0.008542401375702977,
+  "iqr_pearson_r": 0.10636036632985355,
+  "min_pearson_r": -0.2681324275637591,
+  "max_pearson_r": 0.2851911646687063,
+  "pearson_undefined_pairs": 0,
+  "nearest_median_mse_sample_id": "r02-client-13-P041-idx053942"
+}

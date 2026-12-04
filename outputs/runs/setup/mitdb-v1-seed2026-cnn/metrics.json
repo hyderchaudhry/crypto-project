@@ -1,0 +1,195 @@
+{
+  "best_validation": {
+    "epoch": 8,
+    "samples": 22170,
+    "loss": 0.5161402870593008,
+    "accuracy": 0.8660351826792964,
+    "macro_f1": 0.7839375138282776,
+    "confusion_matrix": [
+      [
+        16433,
+        622
+      ],
+      [
+        2348,
+        2767
+      ]
+    ]
+  },
+  "update_sizes": {
+    "full": {
+      "trainable_parameters": 2354,
+      "payload_bytes": 9416
+    },
+    "adapter": {
+      "trainable_parameters": 618,
+      "payload_bytes": 2472
+    },
+    "head": {
+      "trainable_parameters": 66,
+      "payload_bytes": 264
+    }
+  },
+  "federation_checks": [
+    {
+      "case_id": "E1-A",
+      "mode": "full",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 10,
+      "batch_size": 1,
+      "local_steps": 1,
+      "changed_tensors": [
+        "1.weight",
+        "1.bias",
+        "3.weight",
+        "3.bias"
+      ]
+    },
+    {
+      "case_id": "E1-B",
+      "mode": "full",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 10,
+      "batch_size": 1,
+      "local_steps": 1,
+      "changed_tensors": [
+        "backbone.0.weight",
+        "backbone.0.bias",
+        "backbone.3.weight",
+        "backbone.3.bias",
+        "backbone.6.weight",
+        "backbone.6.bias",
+        "head.weight",
+        "head.bias"
+      ]
+    },
+    {
+      "case_id": "E2-A",
+      "mode": "full",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 40,
+      "batch_size": 4,
+      "local_steps": 1,
+      "changed_tensors": [
+        "backbone.0.weight",
+        "backbone.0.bias",
+        "backbone.3.weight",
+        "backbone.3.bias",
+        "backbone.6.weight",
+        "backbone.6.bias",
+        "head.weight",
+        "head.bias"
+      ]
+    },
+    {
+      "case_id": "E2-B",
+      "mode": "full",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 40,
+      "batch_size": 4,
+      "local_steps": 5,
+      "changed_tensors": [
+        "backbone.0.weight",
+        "backbone.0.bias",
+        "backbone.3.weight",
+        "backbone.3.bias",
+        "backbone.6.weight",
+        "backbone.6.bias",
+        "head.weight",
+        "head.bias"
+      ]
+    },
+    {
+      "case_id": "E3-A",
+      "mode": "adapter",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 10,
+      "batch_size": 1,
+      "local_steps": 1,
+      "changed_tensors": [
+        "head.weight",
+        "head.bias",
+        "adapter.2.weight",
+        "adapter.2.bias"
+      ]
+    },
+    {
+      "case_id": "E3-B",
+      "mode": "head",
+      "clients": [
+        "client-01",
+        "client-20",
+        "client-03",
+        "client-09",
+        "client-10",
+        "client-06",
+        "client-02",
+        "client-08",
+        "client-07",
+        "client-13"
+      ],
+      "samples": 10,
+      "batch_size": 1,
+      "local_steps": 1,
+      "changed_tensors": [
+        "head.weight",
+        "head.bias"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "validation": {
+    "samples": 22170,
+    "loss": 0.6076772084147961,
+    "accuracy": 0.7752368064952638,
+    "macro_f1": 0.4633713364601135,
+    "confusion_matrix": [
+      [
+        17044,
+        11
+      ],
+      [
+        4972,
+        143
+      ]
+    ]
+  },
+  "test": {
+    "samples": 23265,
+    "loss": 0.8874053415625986,
+    "accuracy": 0.5414571244358478,
+    "macro_f1": 0.40017667412757874,
+    "confusion_matrix": [
+      [
+        11944,
+        153
+      ],
+      [
+        10515,
+        653
+      ]
+    ]
+  },
+  "client_memory": null,
+  "trainable_parameters": 32962,
+  "payload_bytes": 131848
+}

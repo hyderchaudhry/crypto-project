@@ -1,0 +1,7 @@
+The raw data in data/raw/mitdb and the data derived from it in outputs
+come from the MIT-BIH Arrhythmia Database, version 1.0.0, by George Moody
+and Roger Mark, published by PhysioNet in 2005.
+
+Source: https://doi.org/10.13026/C2F305
+License: Open Data Commons Attribution License v1.0
+https://opendatacommons.org/licenses/by/1-0/
