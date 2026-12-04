@@ -111,14 +111,4 @@ The privacy audit verified the same 30 reference windows from 21 patients across
 2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiments 1, 2, and 3 are complete for their planned scope.
 3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. Update `STATUS.md`, `REPORT.md`, and `RUNBOOK.md` after a run. Keep setup probes and experiment evidence labeled by their actual purpose.
 
-### Prompt to start a new chat
 
-```text
-Read PROJECT_CONTEXT.md, STATUS.md, REPORT.md, and RUNBOOK.md in this
-repository. Continue only the project part I name. Reuse the canonical
-setup and verified results where the settings match. Run the requested
-training or post-hoc evaluation yourself, save the artifacts, and update
-the status, methodology/results log, and runbook. Give me links so I can
-view the figures, tables, and methodology directly. If required evidence
-is missing, identify the missing input and keep its status pending.
-```
