@@ -141,7 +141,7 @@ I reloaded the final checkpoints and independently reproduced confusion matrices
 
 Relative to full CNN training, adapter plus head reduced the raw FP32 payload by 73.75%, and head only reduced it by 97.20%. Both variants had higher held-out macro-F1 under the tested seed. Their test macro-F1 values differed by about 0.0004. The single-probe peak RSS values were within 1% of the baseline and describe host-process memory. Quantifying small memory differences or device-level memory would require a different measurement protocol.
 
-[Utility and resource figure](outputs/runs/experiment-3/utility-resource-comparison-seed2026/figures/utility-resource.png) · [Comparison CSV with RSS in bytes](outputs/runs/experiment-3/utility-resource-comparison-seed2026/utility-resource.csv) · [E3-A saved metrics](outputs/runs/experiment-3/E3-A-seed2026/metrics.json) · [E3-B saved metrics](outputs/runs/experiment-3/E3-B-seed2026/metrics.json) · [Reproduction commands](RUNBOOK.md#experiment-3)
+[Utility and resource figure](outputs/runs/experiment-3/utility-resource-comparison-seed2026/figures/utility-resource.png) · [Comparison CSV with RSS in bytes](outputs/runs/experiment-3/utility-resource-comparison-seed2026/utility-resource.csv) · [E3-A saved metrics](outputs/runs/experiment-3/E3-A-seed2026/metrics.json) · [E3-B saved metrics](outputs/runs/experiment-3/E3-B-seed2026/metrics.json) ·
 
 ### Reconstruction and privacy evaluation
 

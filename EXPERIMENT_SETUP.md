@@ -62,7 +62,7 @@ Reproduce the completed 30-round training runs with a fresh output directory for
 
 ### Waveform reconstruction and evaluation
 
-The completed proof of concept has 30 matched pairs from 21 patients in rounds 1–3. The artifact audit recomputed MSE and Pearson correlation from the saved waveforms and checked the relative comparisons against the per-window score CSVs. Use the comparison summary for results, the matched overlays for waveform fidelity, and the convergence plot for recorded iteration history. The CNN's near-zero median correlation applies to this specific panel and protocol. [Audit scope and limitations](REPORT.md#experiment-1)
+The completed proof of concept has 30 matched pairs from 21 patients in rounds 1–3. The artifact audit recomputed MSE and Pearson correlation from the saved waveforms and checked the relative comparisons against the per-window score CSVs. Use the comparison summary for results, the matched overlays for waveform fidelity, and the convergence plot for recorded iteration history. The CNN's near-zero median correlation applies to this specific panel and protocol.
 
 [reconstruct_waveforms.py](reconstruct_waveforms.py) replays the deterministic federated schedule (`seed 2026`), extracts each single-client parameter delta `Δθ = θ_local − θ_global` at the start of Rounds 1–3 (30 matched windows across 21 pseudonymous patients), infers the label analytically via iDLG from the head bias update, and runs multi-restart Adam + L-BFGS gradient matching to produce separate `paired_waveforms.npz` bundles and convergence traces. [score_waveforms.py](score_waveforms.py) scores each bundle, and [summarize_experiment1.py](summarize_experiment1.py) verifies cross-case compatibility and plots the reconstruction convergence curves, matched representative overlays (nearest median MSE per case), and metric distributions.
 
@@ -125,7 +125,7 @@ For reproduction, choose fresh output directories. These commands reproduce the 
 
 ### Waveform reconstruction and privacy evaluation
 
-The saved E2-A and E2-B results share 120 reference windows from 24 patients and 30 client batches in rounds 1–3. The audit recomputed waveform and label metrics and checked the saved convergence logs. The E2 convergence curves summarize 30 batch histories per case, covering 120 windows. Use the E1-B curves as a descriptive reference because the sample panel and evaluation protocol differ. [Audit and interpretation](REPORT.md#experiment-2)
+The saved E2-A and E2-B results share 120 reference windows from 24 patients and 30 client batches in rounds 1–3. The audit recomputed waveform and label metrics and checked the saved convergence logs. The E2 convergence curves summarize 30 batch histories per case, covering 120 windows. Use the E1-B curves as a descriptive reference because the sample panel and evaluation protocol differ. 
 
 [reconstruct_experiment2.py](reconstruct_experiment2.py) replays Rounds 1–3 (`seed 2026`, 30 batches × 4 windows = `120` windows across `24` patients), simulates each client's 1-step (`E2-A`) or 5-step (`E2-B`) local SGD delta, runs unrolled multi-step update inversion with joint soft-label optimization (`y_logits`), and pairs each reconstructed slot to its reference via exact 24-permutation minimum-MSE bipartite matching. [score_waveforms.py](score_waveforms.py) scores each bundle, and [summarize_experiment2_privacy.py](summarize_experiment2_privacy.py) verifies compatibility and generates the convergence, matched-overlay, and distribution plots.
 
@@ -191,7 +191,7 @@ Reproduce both 30-round runs and their comparison with new output IDs. The memor
 
 ### Waveform reconstruction and privacy evaluation
 
-The saved privacy comparison contains the same 30 reference windows from 21 patients for E1-B, E3-A, and E3-B. The artifact audit recomputed MSE and Pearson correlation and checked reference alignment, label counts, and convergence logs. Use the utility and resource figure for the communication comparison, and the matched overlays and distribution plot for waveform fidelity. [Audit scope and interpretation](REPORT.md#experiment-3)
+The saved privacy comparison contains the same 30 reference windows from 21 patients for E1-B, E3-A, and E3-B. The artifact audit recomputed MSE and Pearson correlation and checked reference alignment, label counts, and convergence logs. Use the utility and resource figure for the communication comparison, and the matched overlays and distribution plot for waveform fidelity. 
 
 [reconstruct_experiment3.py](reconstruct_experiment3.py) replays the exact Rounds 1–3 client schedule (`seed 2026`, `30` matched windows across `21` patients, identical to E1-B), extracts `head.bias` by parameter name for analytical iDLG label recovery, and runs multi-restart Adam + L-BFGS gradient matching over each mode's trainable parameters (`adapter + head` for E3-A, `head` only for E3-B). [score_waveforms.py](score_waveforms.py) scores each bundle, and [summarize_experiment3_privacy.py](summarize_experiment3_privacy.py) verifies 3-way bundle compatibility (`E1-B`, `E3-A`, `E3-B`) and plots the convergence, matched-overlay, and distribution figures.
 

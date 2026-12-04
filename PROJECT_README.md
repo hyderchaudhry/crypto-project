@@ -1,7 +1,5 @@
 # Federated ECG privacy study · Project context and handoff
 
-**Last verified 1 December 2026.** Start here when continuing the project in a new chat, agent, or workspace. [STATUS.md](STATUS.md) tracks progress, [RUNBOOK.md](RUNBOOK.md) contains commands and viewing options, and [REPORT.md](REPORT.md) contains the cumulative methodology and verified results.
-
 ## What we are building
 
 This is a strictly academic, software-only course project on ECG classification and federated learning. Twenty logical IoT clients hold separate training data and take part in a synchronous federation. An honest-but-curious server follows training and aggregation but is modeled as having visibility into individual client updates. The study asks whether changes that make local training cheaper also change how much a client update can reveal about the input.
@@ -63,13 +61,13 @@ The question is whether the single-example setting yields a recognizable ECG rec
 
 The CNN started at validation macro-F1 0.7839 and finished at 0.5522. Utility was measured at round 30. The different initializations and pretraining histories limit any architecture-only interpretation.
 
-The reconstruction evaluation is complete as a proof of concept for 30 matched reference windows from 21 patients in rounds 1–3. An independent audit matched both reference arrays to the prepared dataset, recomputed the per-window scores, and verified the convergence records and overlay selections. Each case has 30 scoreable pairs, and its saved inferred labels agree with the true labels on all 30. **E1-A (MLP)** had median MSE `7.17e-8` and median Pearson `r = 1.0000`. **E1-B (TinyCNN)** had median MSE `1.3506` and median Pearson `r = -0.0085`. The gap describes the configurations as tested. Architecture and pretraining both changed, and the reconstruction panel covers one seed and three early rounds. [E1-A training metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B training metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [E1 comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · [Experiment 1 results](REPORT.md#experiment-1)
+The reconstruction evaluation is complete as a proof of concept for 30 matched reference windows from 21 patients in rounds 1–3. An independent audit matched both reference arrays to the prepared dataset, recomputed the per-window scores, and verified the convergence records and overlay selections. Each case has 30 scoreable pairs, and its saved inferred labels agree with the true labels on all 30. **E1-A (MLP)** had median MSE `7.17e-8` and median Pearson `r = 1.0000`. **E1-B (TinyCNN)** had median MSE `1.3506` and median Pearson `r = -0.0085`. The gap describes the configurations as tested. Architecture and pretraining both changed, and the reconstruction panel covers one seed and three early rounds. [E1-A training metrics](outputs/runs/experiment-1/E1-A-seed2026/metrics.json) · [E1-B training metrics](outputs/runs/experiment-1/E1-B-seed2026/metrics.json) · [E1 comparison summary](outputs/runs/experiment-1/E1-comparison-summary/comparison_summary.json) · 
 
 ## Experiment 2 · Complete
 
 Compare **E1-B versus E2-A** for the batch-size change and **E2-A versus E2-B** for the local-step change. Both E2 cases completed 30 rounds from the shared pretrained CNN, using the same ordered client schedule and matched 4-window batches. The five-step client repeated its batch. Held-out macro-F1 values were 0.6274 for E1-B, 0.6670 for E2-A, and 0.6367 for E2-B, independently reproduced from the saved checkpoints.
 
-The privacy artifact audit verified 120 scoreable windows from 24 patients across 30 matched client batches in rounds 1–3. E2-A recorded median MSE 1.1315 and median Pearson correlation 0.0364. E2-B recorded 1.1488 and 0.0221. Both cases had weak waveform agreement under the tested protocol. Raw matched label accuracy was 64.2% and 65.0%, below the 72.5% majority-class reference for the E2 panel. E1-B used a different sample panel and evaluation protocol, so its privacy metrics provide a descriptive reference. [Experiment 2 results and audit](REPORT.md#experiment-2) · [E2 privacy comparison](outputs/runs/experiment-2/E2-privacy-comparison/comparison_summary.json) · [Runbook](RUNBOOK.md#experiment-2)
+The privacy artifact audit verified 120 scoreable windows from 24 patients across 30 matched client batches in rounds 1–3. E2-A recorded median MSE 1.1315 and median Pearson correlation 0.0364. E2-B recorded 1.1488 and 0.0221. Both cases had weak waveform agreement under the tested protocol. Raw matched label accuracy was 64.2% and 65.0%, below the 72.5% majority-class reference for the E2 panel. E1-B used a different sample panel and evaluation protocol, so its privacy metrics provide a descriptive reference. 
 
 ## Experiment 3 · Complete
 
@@ -83,7 +81,7 @@ This is the main privacy, utility, and resource comparison. E3-A and E3-B comple
 
 One-batch peak RSS was 361.9, 359.1, and 359.3 MiB for E1-B, E3-A, and E3-B on macOS with four threads. These are host-process values that include Python and PyTorch. The raw FP32 payload counts cover trainable tensors.
 
-The privacy audit verified the same 30 reference windows from 21 patients across E1-B, E3-A, and E3-B in rounds 1–3. All three cases produced 30 scoreable waveform pairs and 30 matching inferred labels. Median MSE was 1.3506, 1.7301, and 1.6569, respectively. Median Pearson correlation was `-0.0085`, `0.0089`, and `0.0116`. These values describe weak waveform agreement on the tested panel. The adapter and head-only cases reduced the FP32 update size by 73.75% and 97.20%, respectively. Their resource savings and single-seed utility results are verified, and the matching label counts limit a privacy benefit claim. [Experiment 3 audit and conclusions](REPORT.md#experiment-3) · [Privacy comparison summary](outputs/runs/experiment-3/E3-privacy-comparison/comparison_summary.json) · [Runbook](RUNBOOK.md#experiment-3)
+The privacy audit verified the same 30 reference windows from 21 patients across E1-B, E3-A, and E3-B in rounds 1–3. All three cases produced 30 scoreable waveform pairs and 30 matching inferred labels. Median MSE was 1.3506, 1.7301, and 1.6569, respectively. Median Pearson correlation was `-0.0085`, `0.0089`, and `0.0116`. These values describe weak waveform agreement on the tested panel. The adapter and head-only cases reduced the FP32 update size by 73.75% and 97.20%, respectively. Their resource savings and single-seed utility results are verified, and the matching label counts limit a privacy benefit claim. 
 
 ## Repository map and continuation workflow
 
@@ -109,6 +107,6 @@ The privacy audit verified the same 30 reference windows from 21 patients across
 
 1. Read this file and check `STATUS.md` against the saved results before continuing. On the same workspace, use `.venv-ecg` and the canonical setup bundle. In a new checkout, transfer the necessary run artifacts or regenerate setup using the runbook. The raw dataset, local environment, and outputs are ignored by Git. Keep the pseudonym mapping in local metadata when sharing artifacts.
 2. Run the requested project part. Verify the inputs before starting and use fresh run IDs. Experiments 1, 2, and 3 are complete for their planned scope.
-3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. Update `STATUS.md`, `REPORT.md`, and `RUNBOOK.md` after a run. Keep setup probes and experiment evidence labeled by their actual purpose.
+3. The agent should run the commands, verify the results, and give the user viewable links. Save effective settings, metrics, plots, and checkpoints as applicable. Verify run identity, seeds, checkpoints, sample and patient counts, and the figures before marking a part complete. 
 
 
